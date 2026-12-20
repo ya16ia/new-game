@@ -14,6 +14,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Show project files
+        run: ls -la
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -63,6 +66,7 @@ jobs:
           package.domain = org.stardodger
           source.dir = .
           source.include_exts = py,png,jpg,jpeg,gif,ogg,wav,mp3,ttf,json
+          source.exclude_dirs = .git,.github,.buildozer,bin
           version = 0.1
           requirements = python3,pygame
           orientation = portrait
@@ -89,10 +93,7 @@ jobs:
           buildozer -v android debug 2>&1 | tee build.log
           STATUS=${PIPESTATUS[0]}
           if [ $STATUS -ne 0 ]; then
-            END=$(grep -n "Command failed" build.log | head -1 | cut -d: -f1)
-            [ -z "$END" ] && END=$(wc -l < build.log)
-            START=$((END-40)); [ $START -lt 1 ] && START=1
-            TAIL=$(sed -n "${START},${END}p" build.log | cut -c1-200 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            TAIL=$(tail -300 build.log | grep -v -E '^#     [A-Za-z_0-9]+ = ' | tail -45 | cut -c1-220 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::error title=سبب الفشل::${TAIL}"
           fi
           exit $STATUS
