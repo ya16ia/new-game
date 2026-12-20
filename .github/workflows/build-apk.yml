@@ -45,6 +45,10 @@ jobs:
           yes | $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK --licenses > /dev/null || true
           $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK \
             "platform-tools" "platforms;android-33" "build-tools;34.0.0" "ndk;25.1.8937393"
+          # Buildozer يدور على المسار القديم tools/bin، فنربطه بالجديد
+          mkdir -p $SDK/tools/bin
+          ln -sf $SDK/cmdline-tools/latest/bin/sdkmanager $SDK/tools/bin/sdkmanager
+          ln -sf $SDK/cmdline-tools/latest/bin/avdmanager $SDK/tools/bin/avdmanager
 
       - name: Install Buildozer
         run: |
@@ -70,7 +74,6 @@ jobs:
           android.build_tools_version = 34.0.0
           android.sdk_path = $HOME/android-sdk
           android.ndk_path = $HOME/android-sdk/ndk/25.1.8937393
-          android.skip_update = True
           android.archs = arm64-v8a
           android.accept_sdk_license = True
 
