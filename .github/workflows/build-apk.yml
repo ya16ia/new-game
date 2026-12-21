@@ -57,6 +57,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install --upgrade buildozer "cython<3.0" virtualenv
 
+      - name: Prepare application entry point
+        run: cp main main.py
+
       - name: Create buildozer.spec
         run: |
           cat > buildozer.spec << EOF
@@ -97,6 +100,9 @@ jobs:
             echo "::error title=سبب الفشل::${TAIL}"
           fi
           exit $STATUS
+
+      - name: Verify APK was created
+        run: test -n "$(find bin -maxdepth 1 -type f -name '*.apk' -print -quit)"
 
       - name: Upload APK
         if: success()
